@@ -233,11 +233,17 @@ show_menu() {
     echo -e "  ${BLUE}${BOLD}🛡  SECURITY & VERIFICATION${NC}"
     echo -e "  ${CYAN}19)${NC} Install Media Guard (mguard - Media Security Scanner)$(get_status "media_guard")"
 
+    echo -e "  ${MAGENTA}────────────────────────────────────────────${NC}"
+
+    # ── Downloads & Torrents ──
+    echo -e "  ${BLUE}${BOLD}🌐 DOWNLOADS & TORRENTS${NC}"
+    echo -e "  ${CYAN}20)${NC} Install qBittorrent + Python (Search Plugins Guide)$(get_status "qbittorrent")"
+
     echo -e "  ${MAGENTA}════════════════════════════════════════════${NC}"
-    echo -e "  ${YELLOW}20)${NC} Quick Reference (Useful Commands)"
-    echo -e "  ${RED}21)${NC} Exit"
+    echo -e "  ${YELLOW}21)${NC} Quick Reference (Useful Commands)"
+    echo -e "  ${RED}22)${NC} Exit"
     echo ""
-    read -p "Select an option [1-21]: " opt
+    read -p "Select an option [1-22]: " opt
 }
 
 # ==============================================================================
@@ -1420,7 +1426,94 @@ install_media_guard() {
 }
 
 # ==============================================================================
-# SECTION 21: QUICK REFERENCE (Useful Commands)
+# SECTION 21: QBITTORRENT + PYTHON INSTALLATION & SEARCH PLUGINS GUIDE
+# ==============================================================================
+
+install_qbittorrent() {
+    section_header "SECTION 21: QBITTORRENT + PYTHON INSTALLATION"
+
+    brief "Installs qBittorrent (BitTorrent client) and Python (required by
+       qBittorrent's built-in and unofficial search engine plugins)."
+    echo ""
+
+    msg "Step 1: Installing qBittorrent and Python"
+    run_cmd "sudo pacman -S --needed --noconfirm qbittorrent python"
+    check_success "qBittorrent & Python installation"
+    wait_step
+
+    mark_completed "qbittorrent"
+    success "qBittorrent and Python installed! Launch with: qbittorrent"
+    echo ""
+
+    echo -e "${BLUE}${BOLD}============================================================${NC}"
+    echo -e "   ${BOLD}ENABLE AND CONFIGURE SEARCH PLUGINS${NC}"
+    echo -e "${BLUE}${BOLD}============================================================${NC}"
+    echo ""
+
+    echo -e "  ${CYAN}${BOLD}1. Enable the Search Tab (10 sec):${NC}"
+    echo -e "     In the top menu bar of qBittorrent, click ${BOLD}View${NC} and check ${BOLD}Search Engine${NC}."
+    echo -e "     ${GREEN}Verification:${NC} A new ${BOLD}Search${NC} tab appears next to the ${BOLD}Transfers${NC} tab at the top of the main window."
+    echo ""
+
+    echo -e "  ${CYAN}${BOLD}2. Load the Default Built-In Plugins (30 sec):${NC}"
+    echo -e "     Switch to the ${BOLD}Search${NC} tab, click ${BOLD}Search plugins...${NC} (bottom-right corner),"
+    echo -e "     and click ${BOLD}Check for updates${NC}. qBittorrent will automatically download and enable"
+    echo -e "     its default set of search engines (such as EZTV, LimeTorrents, and Torrents-CSV)."
+    echo -e "     ${GREEN}Verification:${NC} Multiple search engine names appear in the list with ${BOLD}Yes${NC} under Enabled."
+    echo ""
+
+    echo -e "  ${CYAN}${BOLD}3. Add Extra Plugins (1337x, YTS, Nyaa) (2 min):${NC}"
+    echo -e "     Visit the official community index in your browser:"
+    echo -e "     ${BLUE}${BOLD}https://github.com/qbittorrent/search-plugins/wiki/Unofficial-search-plugins${NC}"
+    echo -e "     Right-click the download icon next to the plugin you want and select ${BOLD}Copy link address${NC} (ends in ${BOLD}.py${NC})."
+    echo -e "     Back in qBittorrent's ${BOLD}Search plugins${NC} window, click ${BOLD}Install a new one -> Web link${NC},"
+    echo -e "     paste the ${BOLD}.py${NC} URL, and click ${BOLD}OK${NC}."
+    echo -e "     ${GREEN}Verification:${NC} A pop-up confirms \"search engine plugin was successfully installed\","
+    echo -e "     and the site appears in your enabled plugins list."
+    echo ""
+
+    echo -e "${YELLOW}${BOLD}============================================================${NC}"
+    echo -e "   ${BOLD}REMINDER: ADD \"Jackettless\" & TOP UNOFFICIAL PLUGINS${NC}"
+    echo -e "${YELLOW}${BOLD}============================================================${NC}"
+    echo ""
+    echo -e "  ${MAGENTA}${BOLD}★ DON'T FORGET TO ADD \"Jackettless\" from Unofficial-search-plugins!${NC}"
+    echo ""
+
+    echo -e "  ${GREEN}${BOLD}• Jackettless${NC} ${DIM}(gusperroni — v1.10, Nov 2026)${NC}"
+    echo -e "    ${CYAN}Best For:${NC} All-in-one movies & TV ${BOLD}(Best overall pick)${NC}"
+    echo -e "    ${DIM}Runs Jackett's public indexer definitions directly inside qBittorrent without needing"
+    echo -e "    a separate background server, searches dozens of public trackers at once, and deduplicates results.${NC}"
+    echo ""
+
+    echo -e "  ${GREEN}${BOLD}• TorrentClaw${NC} ${DIM}(LightDestory — v1.0, Aug 2026)${NC}"
+    echo -e "    ${CYAN}Best For:${NC} Fast backup aggregator"
+    echo -e "    ${DIM}Aggregates ~10 public sources simultaneously and requires zero configuration out of the box.${NC}"
+    echo ""
+
+    echo -e "  ${GREEN}${BOLD}• YTS${NC} ${DIM}(lazulyra — v1.6, Nov 2025)${NC}"
+    echo -e "    ${CYAN}Best For:${NC} Movies"
+    echo -e "    ${DIM}Directly queries YTS for compact, high-seeder movie releases (1080p/4K).${NC}"
+    echo ""
+
+    echo -e "  ${GREEN}${BOLD}• EZTV${NC} ${DIM}(DrPurp — v2.00, Apr 2026)${NC}"
+    echo -e "    ${CYAN}Best For:${NC} TV Series"
+    echo -e "    ${DIM}Uses EZTV's official JSON API rather than fragile HTML scraping, making it fast and reliable for TV episodes.${NC}"
+    echo ""
+
+    echo -e "  ${GREEN}${BOLD}• Snowfl${NC} ${DIM}(ChocoTonic — v2.1, Jun 2026)${NC}"
+    echo -e "    ${CYAN}Best For:${NC} General meta-search"
+    echo -e "    ${DIM}Queries the Snowfl aggregator index (make sure to grab ChocoTonic's 2026 version, not the outdated 2022 one).${NC}"
+    echo ""
+
+    echo -e "  ${GREEN}${BOLD}• Anime Tosho or Nyaa.si${NC} ${DIM}(Phlexis96 — v1.2.1, Sep 2026 / Made Of Magic And Wires)${NC}"
+    echo -e "    ${CYAN}Best For:${NC} Anime"
+    echo -e "    ${DIM}Essential if you watch anime; Anime Tosho mirrors Nyaa releases and has a 2026 update for qbt 5.x.${NC}"
+    echo ""
+    wait_step
+}
+
+# ==============================================================================
+# SECTION 22: QUICK REFERENCE (Useful Commands)
 # ==============================================================================
 
 show_quick_reference() {
@@ -1549,9 +1642,11 @@ while true; do
         18) install_gaming_tools ;;
         # 🛡 Security & Verification
         19) install_media_guard ;;
+        # 🌐 Downloads & Torrents
+        20) install_qbittorrent ;;
         # ───
-        20) show_quick_reference ;;
-        21) echo -e "\n${CYAN}Thanks for using arch-forge. Happy hacking!${NC}"; exit 0 ;;
+        21) show_quick_reference ;;
+        22) echo -e "\n${CYAN}Thanks for using arch-forge. Happy hacking!${NC}"; exit 0 ;;
         *) warn "Invalid option." ;;
     esac
     echo ""
