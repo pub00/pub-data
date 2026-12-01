@@ -101,9 +101,30 @@ section_header() {
     echo ""
 }
 
+# --- Configure global Git settings once after git is available ---
+configure_git_once() {
+    if ! command -v git &> /dev/null || is_completed "git_config"; then
+        return 0
+    fi
+
+    msg "Configuring global Git settings (one-time setup)"
+    brief "Sets your global Git identity and default branch name once after Git is installed."
+    echo ""
+
+    if run_cmd 'git config --global user.name "someone"' && \
+       run_cmd 'git config --global user.email "someone@citadel.com"' && \
+       run_cmd 'git config --global init.defaultBranch main'; then
+        mark_completed "git_config"
+        success "Global Git settings configured."
+    else
+        warn "Failed to configure global Git settings."
+    fi
+}
+
 # --- Ensure yay, git, and base-devel are installed ---
 ensure_yay() {
     if command -v yay &> /dev/null; then
+        configure_git_once
         return 0
     fi
 
@@ -114,6 +135,7 @@ ensure_yay() {
 
     run_cmd "sudo pacman -S --needed --noconfirm base-devel git"
     check_success "Build tools installation"
+    configure_git_once
 
     msg "Building and installing yay from source..."
     run_cmd "git clone https://aur.archlinux.org/yay.git /tmp/yay-build"
@@ -383,6 +405,7 @@ install_tools() {
     msg "Checking and installing Useful Tools..."
 
     # --- Official Repositories (pacman) ---
+    smart_install "less" "pacman"
     smart_install "unzip" "pacman"
     smart_install "xarchiver" "pacman"
     smart_install "7zip" "pacman"
