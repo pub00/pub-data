@@ -239,11 +239,17 @@ show_menu() {
     echo -e "  ${BLUE}${BOLD}🌐 DOWNLOADS & TORRENTS${NC}"
     echo -e "  ${CYAN}20)${NC} Install qBittorrent + Python (Search Plugins Guide)$(get_status "qbittorrent")"
 
+    echo -e "  ${MAGENTA}────────────────────────────────────────────${NC}"
+
+    # ── Media & Language Learning ──
+    echo -e "  ${BLUE}${BOLD}✂️  MEDIA & LANGUAGE LEARNING${NC}"
+    echo -e "  ${CYAN}21)${NC} Install SRT Clipper (sclip - Video Dialogue Clipper)$(get_status "srt_clipper")"
+
     echo -e "  ${MAGENTA}════════════════════════════════════════════${NC}"
-    echo -e "  ${YELLOW}21)${NC} Quick Reference (Useful Commands)"
-    echo -e "  ${RED}22)${NC} Exit"
+    echo -e "  ${YELLOW}22)${NC} Quick Reference (Useful Commands)"
+    echo -e "  ${RED}23)${NC} Exit"
     echo ""
-    read -p "Select an option [1-22]: " opt
+    read -p "Select an option [1-23]: " opt
 }
 
 # ==============================================================================
@@ -855,8 +861,21 @@ install_vlc() {
     check_success "VLC installation"
     wait_step
 
-    # --- Step 5: Install FFmpeg plugin for VA-API in VLC ---
-    msg "Step 5: Installing VLC FFmpeg plugin (VA-API hardware decoding)"
+    # --- Step 5: Install FreeType plugin for VLC ---
+    if pacman -Qq vlc &>/dev/null; then
+        msg "Step 5: Installing VLC FreeType plugin (subtitles & OSD text)"
+        brief "vlc-plugin-freetype enables FreeType2 font rendering for
+       subtitles and on-screen display (OSD) text in VLC."
+        echo ""
+        run_cmd "sudo pacman -S --noconfirm vlc-plugin-freetype"
+        check_success "VLC FreeType plugin"
+        wait_step
+    else
+        warn "VLC is not installed. Skipping vlc-plugin-freetype installation."
+    fi
+
+    # --- Step 6: Install FFmpeg plugin for VA-API in VLC ---
+    msg "Step 6: Installing VLC FFmpeg plugin (VA-API hardware decoding)"
     brief "vlc-plugin-ffmpeg contains the VA-API output plugins:
        libvaapi_drm_plugin.so and libvaapi_plugin.so
        Without this, VLC cannot use GPU hardware decoding."
@@ -865,8 +884,8 @@ install_vlc() {
     check_success "VLC FFmpeg plugin"
     wait_step
 
-    # --- Step 6: Configuration guide ---
-    msg "Step 6: VLC Hardware Decoding Configuration"
+    # --- Step 7: Configuration guide ---
+    msg "Step 7: VLC Hardware Decoding Configuration"
     echo ""
     echo -e "  ${BOLD}To enable hardware decoding in VLC:${NC}"
     echo -e "  ${CYAN}  1. Open VLC${NC}"
@@ -1513,7 +1532,60 @@ install_qbittorrent() {
 }
 
 # ==============================================================================
-# SECTION 22: QUICK REFERENCE (Useful Commands)
+# SECTION 22: SRT CLIPPER INSTALLATION (sclip)
+# ==============================================================================
+
+install_srt_clipper() {
+    section_header "SECTION 22: SRT CLIPPER INSTALLATION (sclip)"
+
+    msg "Step 1: Ensuring ffmpeg and gawk are installed"
+    brief "sclip uses ffmpeg/ffprobe to cut dialogue clips and gawk to parse .srt timings."
+    echo ""
+    run_cmd "sudo pacman -S --needed --noconfirm ffmpeg gawk"
+    check_success "Dependencies installation"
+    wait_step
+
+    msg "Step 2: Preparing srt_clipper directory in /usr/local/lib"
+    run_cmd "sudo mkdir -p /usr/local/lib/srt_clipper"
+    check_success "Directory creation"
+    wait_step
+
+    msg "Step 3: Installing SRT Clipper files"
+    local FILES=(
+        "srt_clipper.sh"
+        "lib/ui.sh"
+        "lib/srt.sh"
+        "lib/clipper.sh"
+    )
+
+    if [ -f "$SCRIPT_DIR/srt_clipper/srt_clipper.sh" ]; then
+        for f in "${FILES[@]}"; do
+            run_cmd "sudo install -Dm644 \"$SCRIPT_DIR/srt_clipper/$f\" \"/usr/local/lib/srt_clipper/$f\""
+        done
+        check_success "Copy local SRT Clipper files"
+    else
+        local REPO_BASE="https://raw.githubusercontent.com/pub00/pub-data/main/srt_clipper"
+        for f in "${FILES[@]}"; do
+            run_cmd "sudo curl -fsSL --create-dirs -o \"/usr/local/lib/srt_clipper/$f\" \"$REPO_BASE/$f\""
+        done
+        check_success "Download SRT Clipper files"
+    fi
+    wait_step
+
+    msg "Step 4: Making script executable and creating symlink"
+    run_cmd "sudo chmod -R u+rwX,go+rX /usr/local/lib/srt_clipper"
+    run_cmd "sudo chmod +x /usr/local/lib/srt_clipper/srt_clipper.sh"
+    run_cmd "sudo ln -sf /usr/local/lib/srt_clipper/srt_clipper.sh /usr/local/bin/sclip"
+    check_success "Permissions and symlink"
+    wait_step
+
+    mark_completed "srt_clipper"
+    success "SRT Clipper installed successfully! Run it from any folder with: sclip"
+    echo -e "  ${CYAN}Usage:${NC} ${BOLD}sclip${NC} ${DIM}(interactive)${NC}  or  ${BOLD}sclip episode.mkv episode.srt${NC}"
+}
+
+# ==============================================================================
+# SECTION 23: QUICK REFERENCE (Useful Commands)
 # ==============================================================================
 
 show_quick_reference() {
@@ -1590,6 +1662,16 @@ show_quick_reference() {
     echo -e "  ${CYAN}clamscan -r --infected .${NC}           ${DIM}# scan folder for malware${NC}"
     echo ""
 
+    # ── SRT Clipper ──
+    echo -e "  ${BLUE}${BOLD}┌────────────────────────────────────────────────────────┐${NC}"
+    echo -e "  ${BLUE}${BOLD}│${NC}  ${BOLD}✂️  SRT CLIPPER (sclip)${NC}                                ${BLUE}${BOLD}│${NC}"
+    echo -e "  ${BLUE}${BOLD}└────────────────────────────────────────────────────────┘${NC}"
+    echo -e "  ${CYAN}sclip${NC}                              ${DIM}# interactive mode in current folder${NC}"
+    echo -e "  ${CYAN}sclip episode.mkv episode.srt${NC}      ${DIM}# clip all SRT dialogues to folder${NC}"
+    echo -e "  ${CYAN}sclip episode.mkv episode.srt -r 1-20${NC} ${DIM}# clip cues 1..20${NC}"
+    echo -e "  ${CYAN}sclip episode.mkv episode.srt --dry-run${NC} ${DIM}# preview timings only${NC}"
+    echo ""
+
     # ── System ──
     echo -e "  ${BLUE}${BOLD}┌────────────────────────────────────────────────────────┐${NC}"
     echo -e "  ${BLUE}${BOLD}│${NC}  ${BOLD}🖥  SYSTEM${NC}                                             ${BLUE}${BOLD}│${NC}"
@@ -1644,9 +1726,11 @@ while true; do
         19) install_media_guard ;;
         # 🌐 Downloads & Torrents
         20) install_qbittorrent ;;
+        # ✂️ Media & Language Learning
+        21) install_srt_clipper ;;
         # ───
-        21) show_quick_reference ;;
-        22) echo -e "\n${CYAN}Thanks for using arch-forge. Happy hacking!${NC}"; exit 0 ;;
+        22) show_quick_reference ;;
+        23) echo -e "\n${CYAN}Thanks for using arch-forge. Happy hacking!${NC}"; exit 0 ;;
         *) warn "Invalid option." ;;
     esac
     echo ""
